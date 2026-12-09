@@ -1,0 +1,11 @@
+# Wird ans Ende von /init.rc in der Ramdisk des gerooteten boot.img angehängt.
+# seclabel ist auf Android 8.1 PFLICHT: ein Dienst ohne SELinux-Domäne wird
+# von init stillschweigend nicht registriert.
+service grantsu /system/bin/sh /grantsu.sh
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    oneshot
+
+on property:sys.boot_completed=1
+    start grantsu

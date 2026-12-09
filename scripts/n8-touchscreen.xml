@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nach /system/etc/permissions/n8-touchscreen.xml kopieren (root:root 0644,
+     SELinux u:object_r:system_file:s0), dann Neustart.
+     ELINK hat das Feature in handheld_core_hardware.xml auskommentiert; ohne es
+     verwirft Activity.dispatchTouchEvent (isDeviceTouch) jeden Touch. -->
+<permissions>
+    <feature name="android.hardware.touchscreen" />
+</permissions>

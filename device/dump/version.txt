@@ -1,0 +1,1 @@
+Linux version 3.18.71-perf (liuweiqiang@elinksrv2) (gcc version 4.8 (GCC) ) #2 SMP PREEMPT Fri Jul 7 14:53:03 CST 2023
