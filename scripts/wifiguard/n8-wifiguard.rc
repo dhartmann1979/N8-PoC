@@ -13,6 +13,25 @@ service n8wifipost /system/bin/sh /system/bin/n8-wifiguard.sh post
     oneshot
     disabled
 
+service n8wifirestart /system/bin/sh /system/bin/n8-wifiguard.sh restart
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    oneshot
+    disabled
+
+service n8wifiwait /system/bin/sh /system/bin/n8-wifiguard.sh wait
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    oneshot
+    disabled
+
+# Neustart des Systemprogramms ohne Reboot: vor dem neuen zygote WLAN aus, danach wieder an
+on property:init.svc.zygote=restarting
+    exec_start n8wifirestart
+    start n8wifiwait
+
 on post-fs-data
     exec_start n8wifipre
 

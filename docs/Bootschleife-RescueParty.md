@@ -17,6 +17,14 @@ Ursache war **kein** kaputtes Dateisystem, sondern Androids *RescueParty*:
 3. Nach mehreren Abstürzen schreibt RescueParty `boot-recovery --prompt_and_wipe_data --reason=RescueParty` in
    die `misc`-Partition. Der Bootloader startet dann bei jedem Einschalten das Recovery.
 
+### Zweiter Fall (09.12.2026 abends): Schleife nach Client-Update
+
+Beim Selbst-Update (86-MB-APK) wurde der Speicher knapp (`system_server_lowmem`), der Watchdog startete
+`system_server` neu – **ohne Reboot**. Der WLAN-Schutz lief bisher nur beim echten Start (`post-fs-data`), also
+startete das WLAN wieder zu früh → Schleife. Jetzt greift er auch bei `init.svc.zygote=restarting`
+(Modi `restart` + `wait`: WLAN aus vor dem neuen zygote, wieder an, sobald SystemUI läuft). Getestet mit
+`kill -9` auf system_server: kein Absturz, WLAN kommt zurück.
+
 Diagnose: `misc` per EDL lesen (zeigt den Auftrag), Live-`logcat` während der Schleife (adb + Magisk-su laufen
 dort schon).
 
@@ -24,7 +32,7 @@ dort schon).
 
 | Datei | Zweck |
 |---|---|
-| `/system/etc/init/n8-wifiguard.rc` + `/system/bin/n8-wifiguard.sh` | schaltet WLAN und „WLAN-Suche immer an“ vor dem Start von system_server aus und WLAN nach `sys.boot_completed=1` wieder ein (Abschalten auf Dauer: Datei `/data/local/tmp/n8-wifi-off` anlegen) |
+| `/system/etc/init/n8-wifiguard.rc` + `/system/bin/n8-wifiguard.sh` | schaltet WLAN und „WLAN-Suche immer an“ vor dem Start von system_server aus (echter Start **und** Neustart von zygote ohne Reboot) und danach wieder ein (Abschalten auf Dauer: Datei `/data/local/tmp/n8-wifi-off` anlegen) |
 | `build.prop`: `persist.sys.disable_rescue=true` | RescueParty aus – das unbedienbare Löschmenü kommt nicht mehr |
 | `build.prop`: `ro.build.install=0` | **nicht** auf 1 setzen: dann blendet die ELINK-Telefon-App (`VvmSimStateTracker.showSign`) ein rotes „This program is for testing only“ ein. Der N8 Client darf trotzdem installieren und sich selbst updaten – er steht in der Whitelist `/system/etc/ota_package_list.conf`. Weitere Apps: Paketname dort eintragen oder als System-App installieren |
 
@@ -59,3 +67,12 @@ dem Gerät, Dateien in `/data/local/tmp/n8stage`):
 Paket mit neuer UID und leerem Datenordner neu an. Daten (FRN-Konto) dann aus einer Sicherung zurückspielen,
 Besitzer auf die neue UID setzen und die Keystore-Dateien `/data/misc/keystore/user_0/<alteUID>_*` als
 `<neueUID>_*` kopieren (sonst kann FlutterSecureStorage nicht entschlüsseln).
+
+## Selbst-Update ohne Rückfrage (INSTALL_PACKAGES)
+
+Ein Update landet in `/data/app` und überlagert die System-Kopie in `/system/priv-app/N8Client`. Android 8.1 erteilt
+einem *aktualisierten* System-App ein privilegiertes Recht wie `INSTALL_PACKAGES` nur, wenn **auch die System-Kopie**
+es anfordert. Deshalb liegt jetzt 1.53.0 (fordert `INSTALL_PACKAGES` an) auch in `/system`. Ab da gilt das Recht für
+alle weiteren Updates. Kommt künftig ein neues privilegiertes Recht dazu, die System-Kopie wieder auf die neue
+Version heben (APK + `lib/arm`, `touch` auf den Ordner, `package_cache` leeren, Neustart) – **die `/data/app`-Kopie
+dabei nicht löschen**, sonst legt Android das Paket mit neuer UID und leeren Daten an.

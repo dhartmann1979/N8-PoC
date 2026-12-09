@@ -6,6 +6,10 @@
 # boot completed") -> Bootschleife -> RescueParty -> Recovery "data corrupt".
 # Lösung: WLAN (und WLAN-Scan-immer-an) vor dem Start von system_server aus-
 # schalten und erst nach sys.boot_completed=1 wieder einschalten.
+# Gilt auch für Neustarts des Systemprogramms ohne Reboot (z. B. Watchdog bei
+# Speichermangel während eines App-Updates): init löst dann "restart" aus, sobald
+# zygote neu startet, und "wait" schaltet WLAN wieder ein, wenn SystemUI läuft
+# (SystemUI startet erst, wenn Broadcasts wieder erlaubt sind).
 F=/data/system/users/0/settings_global.xml
 M=/data/local/tmp/n8-wifiguard.restore
 L=/data/local/tmp/n8-wifiguard.log
@@ -21,6 +25,19 @@ case "$1" in
       chown system:system $F; chmod 600 $F; chcon u:object_r:system_data_file:s0 $F
       grep -E 'wifi_on|wifi_scan_always' $F >> $L
     fi
+    ;;
+  restart)
+    echo "$(date) restart (zygote)" >> $L
+    exec /system/bin/sh $0 pre
+    ;;
+  wait)
+    echo "$(date) wait" >> $L
+    # alte SystemUI muss weg sein, dann auf die neue warten
+    for i in $(seq 1 30); do pidof com.android.systemui >/dev/null || break; sleep 1; done
+    for i in $(seq 1 300); do pidof com.android.systemui >/dev/null && break; sleep 2; done
+    pidof com.android.systemui >/dev/null || { echo "systemui kam nicht" >> $L; exit 0; }
+    sleep 10
+    exec /system/bin/sh $0 post
     ;;
   post)
     echo "$(date) post" >> $L
