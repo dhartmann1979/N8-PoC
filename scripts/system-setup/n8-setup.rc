@@ -1,0 +1,10 @@
+# N8-PoC: Einrichtung des N8 Clients nach jedem Start (siehe /system/bin/n8-setup.sh)
+service n8setup /system/bin/sh /system/bin/n8-setup.sh
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start n8setup

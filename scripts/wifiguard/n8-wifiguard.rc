@@ -1,0 +1,20 @@
+# N8-PoC: WLAN erst nach Bootende einschalten (siehe n8-wifiguard.sh)
+service n8wifipre /system/bin/sh /system/bin/n8-wifiguard.sh pre
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    oneshot
+    disabled
+
+service n8wifipost /system/bin/sh /system/bin/n8-wifiguard.sh post
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    exec_start n8wifipre
+
+on property:sys.boot_completed=1
+    start n8wifipost

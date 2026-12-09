@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- N8-PoC: privilegierte Rechte für den N8 Client als priv-app (Selbst-Update ohne Rückfrage, sobald die App INSTALL_PACKAGES anfordert) -->
+<permissions>
+    <privapp-permissions package="de.dien8schicht.n8_client">
+        <permission name="android.permission.INSTALL_PACKAGES"/>
+        <permission name="android.permission.DELETE_PACKAGES"/>
+    </privapp-permissions>
+</permissions>
