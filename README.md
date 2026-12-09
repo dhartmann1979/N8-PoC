@@ -22,11 +22,13 @@ Dieses Repo sammelt alles, was dafür nötig war: Doku, Skripte, Bootanimation u
 | **WLAN** | Verbunden (nur 2,4 GHz). Einrichtung per Config-Store oder über den N8-Client. [WLAN](docs/WLAN.md) |
 | **Steuer-App** | Flutter-Desktop-App für Linux: Live-Bild, Tasten, Maus als Touch, APK-Installation per Drag & Drop, Logcat. [control_app](control_app/) |
 | **Zello** | Der vorinstallierte Zello-Client („Anyptt“) wurde entfernt. |
+| **N8-Mini-Android** | Eigenes Firmware-Abbild aus dem Werks-Backup: N8-Client als System-App und Startbildschirm, Sperre über den Schoner, Root, ohne Hersteller-Ballast. Bauen ohne Gerät, flashen per EDL. [firmware](firmware/) |
 
 ## Inhalt
 
 | Ordner | Inhalt |
 |---|---|
+| [`firmware/`](firmware/) | N8-Mini-Android: `build.py` (Abbild aus dem Backup bauen), `flash.sh` (per EDL schreiben), Einrichtung beim Start |
 | [`control_app/`](control_app/) | Flutter-Desktop-App zur Steuerung des Geräts über `adb` |
 | [`docs/`](docs/) | Doku: Gerät, EDL, Root, System-Apps, WLAN, dazu das [N8-Client-Projektwissen](docs/N8-Client-Projektwissen.md) |
 | [`scripts/`](scripts/) | `install-system-app.sh` (APK als System-App installieren), `n8-touchscreen.xml` (Touch freischalten) |

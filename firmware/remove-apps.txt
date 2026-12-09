@@ -1,0 +1,4 @@
+# Ordner, die aus /system entfernt werden (eine Zeile je Ordner, # = Kommentar).
+# Liste aller Apps im Backup: firmware/build.py --list
+# Nur entfernen, was sicher nicht gebraucht wird – Telefon, Einstellungen, SystemUI, Tastatur, Shell, WLAN/BT bleiben.
+/system/priv-app/Anyptt
