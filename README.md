@@ -4,7 +4,7 @@ Proof of Concept: Der **N8-Client** (FRN-Client der N8schicht) läuft auf dem EL
 Dieses Repo sammelt alles, was dafür nötig war: Doku, Skripte, Bootanimation und eine Desktop-App, mit der man das Gerät vom PC aus bedient.
 
 <p>
-<img src="screenshots/n8-client-1.43.0-menue.png" width="320" alt="N8-Client 1.43.0 – Menü auf dem ym_258">
+<img src="docs/screens/1.50.0/gross/01-funk-ruhe.png" width="320" alt="N8-Client 1.50.0 – Funk-Seite auf dem ym_258">
 <img src="bootanimation/n8-bootanim-preview.gif" width="320" alt="N8-PoC-Bootanimation">
 </p>
 
@@ -16,7 +16,7 @@ Dieses Repo sammelt alles, was dafür nötig war: Doku, Skripte, Bootanimation u
 | **Backup & Flashen** | Über den Qualcomm-EDL-Modus (9008) mit dem generischen msm8909-Loader, statt TWRP. Voll-Backup aller 37 Partitionen. [EDL-Workflow](docs/EDL-Workflow.md) |
 | **Root** | Magisk v31.1, Ramdisk auf dem Gerät gepatcht und mit Stock-Kernel neu gepackt. Die ADB-Shell hat dauerhaft `su`. [Root mit Magisk](docs/Root-Magisk.md) |
 | **Install-Sperre** | Die Firmware blockiert alle Fremd-Apps. Umgangen, indem Apps als System-App nach `/system/app/` gelegt werden. [System-App-Methode](docs/System-App.md). Für Updates gibt es eine Whitelist: [Selbst-Update](docs/Selbst-Update.md) |
-| **N8-Client** | Version 1.50.0 fest als priv-app in `/system/priv-app/N8Client`, Rechte und Selbst-Update-Freigabe überstehen auch einen Werksreset. [Einrichtung](docs/Bootschleife-RescueParty.md#n8-client-fest-im-system-übersteht-werksreset) |
+| **N8-Client** | Version 1.50.0 fest als priv-app in `/system/priv-app/N8Client`, Rechte und Selbst-Update-Freigabe überstehen auch einen Werksreset. [Einrichtung](docs/Bootschleife-RescueParty.md#n8-client-fest-im-system-übersteht-werksreset) · **[Handbuch mit allen Ansichten](docs/Handbuch.md)** |
 | **Bootschleife behoben** | ELINK-Fehler beim frühen WLAN-Start ließ system_server abstürzen (RescueParty → „data corrupt?“-Recovery). WLAN-Schutz in `/system`, RescueParty aus, Notfall-Skript `scripts/ym258-rescue.sh` statt unbedienbarem Recovery-Menü. [Details](docs/Bootschleife-RescueParty.md) |
 | **Touch** | ELINK verwirft Touch-Eingaben ohne das Feature `android.hardware.touchscreen`. Per Berechtigungs-XML freigeschaltet. [Details](docs/System-App.md#touch-freischalten) |
 | **Bootanimation** | Eigene N8-PoC-Animation, nahtlos laufend, Original gesichert. [Bootanimation](bootanimation/) |
@@ -59,7 +59,15 @@ cd control_app && flutter build linux --release
 - **N8-Client-APKs**: gibt es in den Releases von [N8-Client](https://github.com/dhartmann1979/N8-Client/releases).
 - **Zugangsdaten** (WLAN, Konten): nie.
 
-## Bildschirmfotos
+## Handbuch
+
+Bedienung am Gerät mit Bildern aller Ansichten: **[docs/Handbuch.md](docs/Handbuch.md)** (Tasten, Funk-Seite, Kanalwahl, die fünf Seiten, Mini-Menü, Untermenüs, Schoner und Sperre, Probleme).
+
+| Funk-Seite | Kanalwahl | Menü | Schoner |
+|---|---|---|---|
+| ![](docs/screens/1.50.0/gross/01-funk-ruhe.png) | ![](docs/screens/1.50.0/gross/03-kanalwahl.png) | ![](docs/screens/1.50.0/gross/10-menue-1.png) | ![](docs/screens/1.50.0/gross/30-schoner.png) |
+
+## Bildschirmfotos älterer Versionen
 
 | Ohne Mini-Layout (1.38.0) | FRN-Konto (1.43.0) | Menü (1.43.0) | WLAN (1.43.0) |
 |---|---|---|---|
