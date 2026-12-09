@@ -15,7 +15,7 @@ Dieses Repo sammelt alles, was dafür nötig war: Doku, Skripte, Bootanimation u
 | **Gerät** | ELINK ym_258, MSM8909, nur 32 Bit, 394 MB RAM, offener Bootloader. [Steckbrief](docs/Geraet.md) |
 | **Backup & Flashen** | Über den Qualcomm-EDL-Modus (9008) mit dem generischen msm8909-Loader, statt TWRP. Voll-Backup aller 37 Partitionen. [EDL-Workflow](docs/EDL-Workflow.md) |
 | **Root** | Magisk v31.1, Ramdisk auf dem Gerät gepatcht und mit Stock-Kernel neu gepackt. Die ADB-Shell hat dauerhaft `su`. [Root mit Magisk](docs/Root-Magisk.md) |
-| **Install-Sperre** | Die Firmware blockiert alle Fremd-Apps. Umgangen, indem Apps als System-App nach `/system/app/` gelegt werden. [System-App-Methode](docs/System-App.md) |
+| **Install-Sperre** | Die Firmware blockiert alle Fremd-Apps. Umgangen, indem Apps als System-App nach `/system/app/` gelegt werden. [System-App-Methode](docs/System-App.md). Für Updates gibt es eine Whitelist: [Selbst-Update](docs/Selbst-Update.md) |
 | **N8-Client** | Version 1.43.0 läuft als System-App, mit eigenen 160×128-Layouts, Audio und WLAN-Seite. |
 | **Touch** | ELINK verwirft Touch-Eingaben ohne das Feature `android.hardware.touchscreen`. Per Berechtigungs-XML freigeschaltet. [Details](docs/System-App.md#touch-freischalten) |
 | **Bootanimation** | Eigene N8-PoC-Animation, nahtlos laufend, Original gesichert. [Bootanimation](bootanimation/) |

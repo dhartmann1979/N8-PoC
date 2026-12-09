@@ -9,10 +9,11 @@ const marker = '.n8-poc';
 
 /// Eine von dieser App als System-App installierte Anwendung.
 class SystemApp {
-  final String dir; // Ordnername unter /system/app
+  final String dir; // Ordnername unter /system/app bzw. /system/priv-app
+  final String base; // /system/app oder /system/priv-app
   final String? package;
   final String info; // Inhalt der Markierungsdatei
-  SystemApp(this.dir, this.package, this.info);
+  SystemApp(this.dir, this.package, this.info, [this.base = '/system/app']);
 }
 
 /// Installiert APKs als System-App unter `/system/app/<Name>/`.
@@ -82,18 +83,21 @@ class Installer {
           ? 'Keine nativen Bibliotheken (reine Java/Kotlin-App).'
           : '$libCount Bibliotheken für $abi gefunden.');
 
+      // Liegt die App schon privilegiert unter /system/priv-app (z. B. N8-Client
+      // für Selbst-Updates ohne Rückfrage), dort ersetzen statt doppelt anzulegen.
       final existing = await adb.su(
-          'if [ -d /system/app/$name ]; then if [ -f /system/app/$name/$marker ]; then echo OWN; else echo FOREIGN; fi; else echo NONE; fi');
+          'for b in /system/priv-app /system/app; do if [ -d \$b/$name ]; then if [ -f \$b/$name/$marker ]; then echo OWN \$b; else echo FOREIGN \$b; fi; exit 0; fi; done; echo NONE');
       if (existing.contains('FOREIGN')) {
-        throw '/system/app/$name gibt es schon und stammt nicht von dieser App '
+        throw '${existing.trim().split(' ').last}/$name gibt es schon und stammt nicht von dieser App '
             '(vermutlich eine Hersteller-App). Bitte anderen Namen wählen.';
       }
-      if (existing.contains('OWN')) log('Ersetze vorhandene Version in /system/app/$name.');
+      final base = existing.contains('OWN /system/priv-app') ? '/system/priv-app' : '/system/app';
+      if (existing.contains('OWN')) log('Ersetze vorhandene Version in $base/$name.');
 
       final ts = DateTime.now().toIso8601String();
       final script = '''
 set -e
-D=/system/app/$name
+D=$base/$name
 mount -o rw,remount /system
 rm -rf "\$D"
 mkdir -p "\$D/lib/arm"
@@ -104,6 +108,8 @@ chown -R 0:0 "\$D"
 find "\$D" -type d -exec chmod 755 {} +
 find "\$D" -type f -exec chmod 644 {} +
 chcon -R u:object_r:system_file:s0 "\$D"
+touch "\$D"
+rm -f /data/system/package_cache/*/$name* /data/dalvik-cache/arm/system@*app@$name@* 2>/dev/null || true
 sync
 mount -o ro,remount /system 2>/dev/null || true
 rm -rf $_stage
@@ -117,7 +123,7 @@ echo N8INST_OK
       await _push('${tmp.path}/install.sh', '$_stage/install.sh');
       if (libCount > 0) await _push('${libDir.path}/.', '$_stage/lib/');
 
-      log('Schreibe nach /system/app/$name (Root) …');
+      log('Schreibe nach $base/$name (Root) …');
       final out = await adb.su('sh $_stage/install.sh');
       if (!out.contains('N8INST_OK')) {
         throw 'Installation fehlgeschlagen:\n$out';
@@ -137,20 +143,22 @@ echo N8INST_OK
   /// Alle von dieser App installierten System-Apps.
   Future<List<SystemApp>> list() async {
     final out = await adb.su(
-        'for d in /system/app/*/; do [ -f "\$d$marker" ] && echo "\$d|\$(cat "\$d$marker")"; done; true');
+        'for d in /system/app/*/ /system/priv-app/*/; do [ -f "\$d$marker" ] && echo "\$d|\$(cat "\$d$marker")"; done; true');
     final pkgs = await adb.shell('pm list packages -f');
     final apps = <SystemApp>[];
     for (final line in out.split('\n')) {
       final i = line.indexOf('|');
       if (i < 0) continue;
-      final dir = line.substring(0, i).replaceAll(RegExp(r'/$'), '').split('/').last;
+      final path = line.substring(0, i).replaceAll(RegExp(r'/$'), '');
+      final dir = path.split('/').last;
+      final base = path.substring(0, path.length - dir.length - 1);
       String? pkg;
       for (final p in pkgs.split('\n')) {
-        if (p.contains('/system/app/$dir/')) {
+        if (p.contains('$base/$dir/')) {
           pkg = p.substring(p.lastIndexOf('=') + 1).trim();
         }
       }
-      apps.add(SystemApp(dir, pkg, line.substring(i + 1).trim()));
+      apps.add(SystemApp(dir, pkg, line.substring(i + 1).trim(), base));
     }
     return apps;
   }
@@ -158,7 +166,7 @@ echo N8INST_OK
   Future<String> remove(String dir) async {
     if (!validName(dir)) throw 'Ungültiger Name';
     final out = await adb.su(
-        'D=/system/app/$dir; [ -f "\$D/$marker" ] || { echo NOT_OWN; exit 1; }; '
+        'D=/system/app/$dir; [ -d "\$D" ] || D=/system/priv-app/$dir; [ -f "\$D/$marker" ] || { echo NOT_OWN; exit 1; }; '
         'mount -o rw,remount /system && rm -rf "\$D" && sync; '
         'mount -o ro,remount /system 2>/dev/null; echo REMOVED');
     if (!out.contains('REMOVED')) throw 'Entfernen fehlgeschlagen: $out';

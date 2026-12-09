@@ -4,7 +4,7 @@
 
 Die Stock-Firmware lehnt **jede** Fremd-App ab:
 `INSTALL_FAILED_INTERNAL_ERROR: Restrict installation applications:<paket>`.
-Die Sperre ist in ELINKs `PackageManagerService` einkompiliert. Sie lässt sich weder per Einstellung noch per Whitelist abschalten, und auch `pm install` als root bleibt blockiert.
+Die Sperre ist in ELINKs `PackageManagerService.installPackageLI` einkompiliert, und auch `pm install` als root bleibt blockiert. Sie hat aber eine **Whitelist**: Paketnamen in `/system/etc/ota_package_list.conf` (eine Zeile pro Paket) dürfen normal installiert und aktualisiert werden. Damit funktioniert das Selbst-Update des N8-Clients, siehe [Selbst-Update](Selbst-Update.md). Für die Erstinstallation bleibt die System-App-Methode der einfachste Weg.
 
 ## Der Weg
 
