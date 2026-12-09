@@ -24,6 +24,11 @@ case "$CUR" in
   *) settings put secure enabled_accessibility_services "$CUR:$SVC" ;;
 esac
 settings put secure accessibility_enabled 1
+# Startbildschirm = N8 Client; die Android-Sperre aus – gesperrt wird über den Bildschirmschoner des Clients (ab 1.50.0)
+pm enable $P/.HomeAlias
+cmd package set-home-activity $P/.HomeAlias || pm set-home-activity $P/.HomeAlias
+locksettings set-disabled true || cmd lock_settings set-disabled true
+settings put secure lockscreen.disabled 1
 # Einrichtungsassistent nach Werksreset überspringen
 settings put global device_provisioned 1
 settings put secure user_setup_complete 1

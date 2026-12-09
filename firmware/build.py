@@ -8,13 +8,14 @@ direkt im ext4 verändert – Dateien, Rechte und SELinux-Kontexte wie auf dem G
   boot.img       gerootetes boot (Magisk + su für die ADB-Shell), Kopie von --boot
   manifest.txt   was eingebaut/entfernt wurde, Prüfsummen
 
-Was ins Abbild kommt:
-  - N8 Client als System-App /system/app/N8Client (APK + alle armeabi-v7a-Libs in lib/arm, Marker .n8-poc)
-  - Selbst-Update: Paket in /system/etc/ota_package_list.conf (Whitelist der ELINK-Installsperre)
-  - Rechte: /system/etc/default-permissions/n8-client.xml + Einrichtung beim Start (/system/bin/n8-firstboot.sh)
-  - Startbildschirm: ro.n8.firmware=1 in build.prop (Client ≥ 1.50.0 schaltet seinen Home-Alias selbst ein),
-    die Einrichtung setzt ihn als Standard
-  - Android-Sperre aus (gesperrt wird über den Schoner des Clients), Einrichtungsassistent übersprungen
+Was ins Abbild kommt – derselbe Stand, den scripts/system-setup/install-on-device.sh am laufenden Gerät einrichtet:
+  - N8 Client als privilegierte System-App /system/priv-app/N8Client (APK + alle armeabi-v7a-Libs in lib/arm,
+    Marker .n8-poc); privapp-permissions-n8-client.xml gibt INSTALL_PACKAGES → Selbst-Update ohne Rückfrage (Client ≥ 1.51.0)
+  - Selbst-Update zusätzlich über die Whitelist /system/etc/ota_package_list.conf (ELINK-Installsperre)
+  - Rechte: default-permissions/n8-client.xml + Einrichtung bei jedem Start (n8-setup.rc / n8-setup.sh)
+  - WLAN-Schutz gegen die Bootschleife (n8-wifiguard.rc / n8-wifiguard.sh), RescueParty aus
+  - Startbildschirm: ro.n8.firmware=1 (Client ≥ 1.50.0 schaltet seinen Home-Alias selbst ein), n8-setup.sh setzt ihn
+    als Standard; Android-Sperre aus (gesperrt wird über den Schoner des Clients)
   - Touchscreen-Merkmal /system/etc/permissions/n8-touchscreen.xml (Fernsteuerung per Steuer-App)
   - N8-Bootanimation
   - entfernte Hersteller-Apps laut remove-apps.txt
@@ -243,17 +244,19 @@ def main():
                 (libs / Path(n).name).write_bytes(z.read(n))
         if not any(Path(n).name == 'libapp.so' for n in sos):
             die('APK ohne lib/armeabi-v7a/libapp.so – falsche APK?')
-        if img.exists(img.p('/system/app/N8Client')):
-            img.rm_tree('/system/app/N8Client')
-            img.commit()
-        img.mkdirs('/system/app/N8Client/lib/arm')
-        img.put(apk, '/system/app/N8Client/N8Client.apk')
+        for old in ('/system/app/N8Client', '/system/priv-app/N8Client'):
+            if img.exists(img.p(old)):
+                img.rm_tree(old)
+        img.commit()
+        D = '/system/priv-app/N8Client'
+        img.mkdirs(f'{D}/lib/arm')
+        img.put(apk, f'{D}/N8Client.apk')
         for so in sorted(libs.iterdir()):
-            img.put(so, f'/system/app/N8Client/lib/arm/{so.name}')
+            img.put(so, f'{D}/lib/arm/{so.name}')
         marker = tmp / 'marker'
         marker.write_text(f'N8Client.apk {time.strftime("%Y-%m-%dT%H:%M:%S")} firmware\n')
-        img.put(marker, '/system/app/N8Client/.n8-poc')
-        log.append(f'N8 Client {ver} mit {len(sos)} Libs nach /system/app/N8Client')
+        img.put(marker, f'{D}/.n8-poc')
+        log.append(f'N8 Client {ver} mit {len(sos)} Libs nach {D}')
 
         # 3. Selbst-Update: Whitelist der Installsperre
         wl = img.cat(img.p('/system/etc/ota_package_list.conf')) if img.exists(img.p('/system/etc/ota_package_list.conf')) else ''
@@ -263,12 +266,16 @@ def main():
         f.write_text(wl)
         img.put(f, '/system/etc/ota_package_list.conf')
 
-        # 4. Rechte, Einrichtung beim Start, Touch-Merkmal, Bootanimation
+        # 4. Rechte, Einrichtung und WLAN-Schutz beim Start, Touch-Merkmal, Bootanimation (Dateien aus scripts/)
+        SS, WG = REPO / 'scripts/system-setup', REPO / 'scripts/wifiguard'
         img.mkdirs('/system/etc/default-permissions')
-        img.put(HERE / 'files/n8-default-permissions.xml', '/system/etc/default-permissions/n8-client.xml')
-        img.put(HERE / 'files/n8-firstboot.sh', '/system/bin/n8-firstboot.sh', mode=0o755)
+        img.put(SS / 'n8-client-default-permissions.xml', '/system/etc/default-permissions/n8-client.xml')
+        img.put(SS / 'privapp-permissions-n8-client.xml', '/system/etc/permissions/privapp-permissions-n8-client.xml')
+        img.put(SS / 'n8-setup.sh', '/system/bin/n8-setup.sh', mode=0o755)
+        img.put(WG / 'n8-wifiguard.sh', '/system/bin/n8-wifiguard.sh', mode=0o755)
         img.mkdirs('/system/etc/init')
-        img.put(HERE / 'files/n8-firstboot.rc', '/system/etc/init/n8-firstboot.rc')
+        img.put(SS / 'n8-setup.rc', '/system/etc/init/n8-setup.rc')
+        img.put(WG / 'n8-wifiguard.rc', '/system/etc/init/n8-wifiguard.rc')
         img.put(REPO / 'scripts/n8-touchscreen.xml', '/system/etc/permissions/n8-touchscreen.xml')
         anim = REPO / 'bootanimation/n8-bootanimation.zip'
         if anim.exists():
@@ -278,17 +285,21 @@ def main():
 
         # 5. build.prop: als N8-Firmware kennzeichnen
         bp = img.cat(img.p('/build.prop'))
-        lines = [l for l in bp.splitlines() if not l.startswith('ro.n8.')]
-        lines += ['', '# N8-Mini-Android', 'ro.n8.firmware=1', f'ro.n8.firmware.version={time.strftime("%Y%m%d")}',
-                  f'ro.n8.firmware.client={ver}']
+        drop = ('ro.n8.', 'ro.build.install=', 'persist.sys.disable_rescue=', '# N8-')
+        lines = [l for l in bp.splitlines() if not l.startswith(drop)]
+        # ro.build.install bleibt 0 (bei 1 blendet die ELINK-Telefon-App „This program is for testing only“ ein);
+        # RescueParty aus, damit das unbedienbare Löschmenü nie kommt (docs/Bootschleife-RescueParty.md)
+        lines += ['', '# N8-Mini-Android', 'ro.build.install=0', 'persist.sys.disable_rescue=true', 'ro.n8.firmware=1',
+                  f'ro.n8.firmware.version={time.strftime("%Y%m%d")}', f'ro.n8.firmware.client={ver}']
         f = tmp / 'build.prop'
         f.write_text('\n'.join(lines) + '\n')
         img.put(f, '/system/build.prop')
         img.commit()
 
         # 6. prüfen
-        for pth in ('/system/app/N8Client/N8Client.apk', '/system/app/N8Client/lib/arm/libapp.so', '/system/bin/n8-firstboot.sh',
-                    '/system/etc/init/n8-firstboot.rc', '/system/etc/permissions/n8-touchscreen.xml'):
+        for pth in (f'{D}/N8Client.apk', f'{D}/lib/arm/libapp.so', '/system/bin/n8-setup.sh', '/system/bin/n8-wifiguard.sh',
+                    '/system/etc/init/n8-setup.rc', '/system/etc/init/n8-wifiguard.rc',
+                    '/system/etc/permissions/privapp-permissions-n8-client.xml', '/system/etc/permissions/n8-touchscreen.xml'):
             st = img.run(f'stat "{img.p(pth)}"')
             if 'Inode:' not in st:
                 die(f'{pth} fehlt im Abbild')

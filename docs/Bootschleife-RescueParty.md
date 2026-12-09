@@ -47,10 +47,11 @@ dem Gerät, Dateien in `/data/local/tmp/n8stage`):
 
 - Client als **priv-app** `/system/priv-app/N8Client` (APK + alle `lib/arm`-Libs, Marker `.n8-poc`)
 - `/system/etc/default-permissions/n8-client.xml` (Mikrofon, Standort, Speicher)
-- `/system/etc/permissions/privapp-permissions-n8-client.xml` (INSTALL_PACKAGES/DELETE_PACKAGES – wirkt, sobald
-  der Client `INSTALL_PACKAGES` im Manifest anfordert; bis dahin fragt Android bei Updates einmal nach)
+- `/system/etc/permissions/privapp-permissions-n8-client.xml` (INSTALL_PACKAGES/DELETE_PACKAGES – ab N8 Client
+  1.51.0 fordert der Client `INSTALL_PACKAGES` an, Updates laufen dann ohne Rückfrage; ältere Versionen fragen einmal nach)
 - `/system/etc/init/n8-setup.rc` + `/system/bin/n8-setup.sh`: nach jedem Start Rechte, AppOp „Apps installieren“,
-  Overlay, Akku-Ausnahme, PTT-Bedienungshilfe, Einrichtungsassistent übersprungen
+  Overlay, Akku-Ausnahme, PTT-Bedienungshilfe, N8 Client als Startbildschirm, Android-Sperre aus (die Sperre macht
+  der Schoner des Clients), Einrichtungsassistent übersprungen
 - `ota_package_list.conf`-Eintrag (Selbst-Update trotz ELINK-Sperre), Touch-Merkmal, WLAN-Schutz, `persist.sys.disable_rescue=true`
 - entfernt ein Update unter `/data/app`, damit die System-Version gilt
 
