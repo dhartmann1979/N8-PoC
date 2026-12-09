@@ -72,6 +72,39 @@ class _HomePageState extends State<HomePage> {
     if (ok == true) await ctl.reboot();
   }
 
+  Widget _touchBanner(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: 160 * scale,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: cs.tertiaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+            'Das Gerät meldet keinen Touchscreen, deshalb verwirft Android '
+            'alle Mausklicks. Ein Eintrag in /system/etc/permissions schaltet '
+            'Touch frei (wirksam nach Neustart).',
+            style: TextStyle(color: cs.onTertiaryContainer)),
+        const SizedBox(height: 8),
+        FilledButton.tonal(
+          onPressed: () async {
+            final ok = await ctl.enableTouchFeature();
+            if (!mounted) return;
+            if (ok) {
+              await ctl.reboot();
+            } else {
+              _snack('Konnte Touch nicht freischalten');
+            }
+          },
+          child: const Text('Touch freischalten und neu starten'),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -128,6 +161,8 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (ctl.connected && ctl.hasRoot && ctl.touchFeature == false)
+                    _touchBanner(context),
                   ScreenView(ctl: ctl, scale: scale),
                   const SizedBox(height: 8),
                   Row(children: [

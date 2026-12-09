@@ -32,9 +32,12 @@ flutter build linux --release
 
 **n8touch** (`native/n8touch.c`) ist ein winziges statisches ARMv7-Programm ohne libc, das über `/dev/uinput` einen virtuellen Touchscreen anlegt und Befehle über stdin annimmt (`d X Y`, `m X Y`, `u`). Gebaut wird es ohne NDK mit `native/build_native.sh` (clang + lld), das Ergebnis liegt in `assets/n8touch` und wird beim Verbinden aufs Gerät übertragen.
 
+## Touch freischalten
+
+Die ELINK-Firmware hat in `/vendor/etc/permissions/handheld_core_hardware.xml` das Feature `android.hardware.touchscreen` auskommentiert. Ihr angepasstes `Activity.dispatchTouchEvent` prüft genau dieses Feature (`isDeviceTouch()`) und verwirft ohne es jedes Touch-Ereignis, egal ob von `input tap` oder einem echten Touchgerät. Die App erkennt das beim Verbinden und bietet „Touch freischalten“ an: Sie legt `/system/etc/permissions/n8-touchscreen.xml` mit dem Feature an und startet neu. Rückgängig: Datei löschen und neu starten.
+
 ## Bekannte Grenzen
 
-- **Touch wird von der ELINK-Firmware ignoriert.** Android erkennt sowohl `input tap` als auch den virtuellen Touchscreen und stellt die Ereignisse dem Fenster zu, aber die Apps (auch die Einstellungen) reagieren nicht. Vermutlich filtert das angepasste Framework Touch auf diesem Tastengerät. Bedienung daher vorerst über Tasten und Drehregler.
 - Live-Bild etwa 2 fps. Ein schnellerer Weg wäre ein `app_process`-Helfer mit `SurfaceControl.screenshot`.
 
 ## Test gegen das echte Gerät

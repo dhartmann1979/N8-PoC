@@ -86,6 +86,10 @@ class DeviceController extends ChangeNotifier {
 
   /// true, wenn der virtuelle Touchscreen (n8touch) auf dem Gerät läuft.
   bool touchReady = false;
+
+  /// Ob das System das Feature android.hardware.touchscreen meldet.
+  /// Ohne verwirft Activity.dispatchTouchEvent (ELINK-Firmware) jeden Touch.
+  bool? touchFeature;
   Timer? _poll;
   bool _refreshing = false;
 
@@ -157,6 +161,8 @@ class DeviceController extends ChangeNotifier {
     final id = await adb.su('id');
     hasRoot = id.contains('uid=0');
     inputNodes = await _readInputNodes();
+    touchFeature = (await adb.shell('pm list features'))
+        .contains('feature:android.hardware.touchscreen');
     _root = RootShell(adb);
     _stream = ScreenStream(adb,
         headerSize: sdk >= 26 ? 16 : 12, onFrame: _onFrame);
@@ -234,6 +240,30 @@ class DeviceController extends ChangeNotifier {
     } catch (_) {
       touchReady = false;
     }
+  }
+
+  static const touchXml = '/system/etc/permissions/n8-touchscreen.xml';
+
+  /// Legt eine Berechtigungsdatei an, die android.hardware.touchscreen
+  /// meldet. ELINK hat das Feature in handheld_core_hardware.xml
+  /// auskommentiert, wodurch alle Touch-Ereignisse verworfen werden.
+  /// Wirksam nach Neustart; rückgängig durch Löschen der Datei.
+  Future<bool> enableTouchFeature() async {
+    const xml = '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<!-- N8-PoC: Touch-Eingaben zulassen (ELINK hat das Feature '
+        'auskommentiert). Entfernen = Datei loeschen + Neustart. -->\n'
+        '<permissions>\n'
+        '    <feature name="android.hardware.touchscreen" />\n'
+        '</permissions>\n';
+    final tmp = File('${Directory.systemTemp.path}/n8-touchscreen-$pid.xml');
+    await tmp.writeAsString(xml);
+    await adb.run(['push', tmp.path, '/data/local/tmp/n8-touchscreen.xml']);
+    await tmp.delete();
+    final out = await adb.su('mount -o rw,remount /system && '
+        'cp /data/local/tmp/n8-touchscreen.xml $touchXml && '
+        'chmod 644 $touchXml && chcon u:object_r:system_file:s0 $touchXml && '
+        'rm /data/local/tmp/n8-touchscreen.xml && sync && echo TOUCH_OK');
+    return out.contains('TOUCH_OK');
   }
 
   void _touchCmd(String c) {
