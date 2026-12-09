@@ -16,7 +16,8 @@ Dieses Repo sammelt alles, was dafür nötig war: Doku, Skripte, Bootanimation u
 | **Backup & Flashen** | Über den Qualcomm-EDL-Modus (9008) mit dem generischen msm8909-Loader, statt TWRP. Voll-Backup aller 37 Partitionen. [EDL-Workflow](docs/EDL-Workflow.md) |
 | **Root** | Magisk v31.1, Ramdisk auf dem Gerät gepatcht und mit Stock-Kernel neu gepackt. Die ADB-Shell hat dauerhaft `su`. [Root mit Magisk](docs/Root-Magisk.md) |
 | **Install-Sperre** | Die Firmware blockiert alle Fremd-Apps. Umgangen, indem Apps als System-App nach `/system/app/` gelegt werden. [System-App-Methode](docs/System-App.md). Für Updates gibt es eine Whitelist: [Selbst-Update](docs/Selbst-Update.md) |
-| **N8-Client** | Version 1.43.0 läuft als System-App, mit eigenen 160×128-Layouts, Audio und WLAN-Seite. |
+| **N8-Client** | Version 1.50.0 fest als priv-app in `/system/priv-app/N8Client`, Rechte und Selbst-Update-Freigabe überstehen auch einen Werksreset. [Einrichtung](docs/Bootschleife-RescueParty.md#n8-client-fest-im-system-übersteht-werksreset) |
+| **Bootschleife behoben** | ELINK-Fehler beim frühen WLAN-Start ließ system_server abstürzen (RescueParty → „data corrupt?“-Recovery). WLAN-Schutz in `/system`, RescueParty aus, Notfall-Skript `scripts/ym258-rescue.sh` statt unbedienbarem Recovery-Menü. [Details](docs/Bootschleife-RescueParty.md) |
 | **Touch** | ELINK verwirft Touch-Eingaben ohne das Feature `android.hardware.touchscreen`. Per Berechtigungs-XML freigeschaltet. [Details](docs/System-App.md#touch-freischalten) |
 | **Bootanimation** | Eigene N8-PoC-Animation, nahtlos laufend, Original gesichert. [Bootanimation](bootanimation/) |
 | **WLAN** | Verbunden (nur 2,4 GHz). Einrichtung per Config-Store oder über den N8-Client. [WLAN](docs/WLAN.md) |

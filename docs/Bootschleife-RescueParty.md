@@ -26,7 +26,7 @@ dort schon).
 |---|---|
 | `/system/etc/init/n8-wifiguard.rc` + `/system/bin/n8-wifiguard.sh` | schaltet WLAN und „WLAN-Suche immer an“ vor dem Start von system_server aus und WLAN nach `sys.boot_completed=1` wieder ein (Abschalten auf Dauer: Datei `/data/local/tmp/n8-wifi-off` anlegen) |
 | `build.prop`: `persist.sys.disable_rescue=true` | RescueParty aus – das unbedienbare Löschmenü kommt nicht mehr |
-| `build.prop`: `ro.build.install=1` | ELINK-Installsperre komplett aus |
+| `build.prop`: `ro.build.install=0` | **nicht** auf 1 setzen: dann blendet die ELINK-Telefon-App (`VvmSimStateTracker.showSign`) ein rotes „This program is for testing only“ ein. Der N8 Client darf trotzdem installieren und sich selbst updaten – er steht in der Whitelist `/system/etc/ota_package_list.conf`. Weitere Apps: Paketname dort eintragen oder als System-App installieren |
 
 Quellen: [`scripts/wifiguard/`](../scripts/wifiguard), [`scripts/system-setup/`](../scripts/system-setup).
 
@@ -51,7 +51,7 @@ dem Gerät, Dateien in `/data/local/tmp/n8stage`):
   der Client `INSTALL_PACKAGES` im Manifest anfordert; bis dahin fragt Android bei Updates einmal nach)
 - `/system/etc/init/n8-setup.rc` + `/system/bin/n8-setup.sh`: nach jedem Start Rechte, AppOp „Apps installieren“,
   Overlay, Akku-Ausnahme, PTT-Bedienungshilfe, Einrichtungsassistent übersprungen
-- `ota_package_list.conf`-Eintrag, Touch-Merkmal, WLAN-Schutz, build.prop-Schalter (s. o.)
+- `ota_package_list.conf`-Eintrag (Selbst-Update trotz ELINK-Sperre), Touch-Merkmal, WLAN-Schutz, `persist.sys.disable_rescue=true`
 - entfernt ein Update unter `/data/app`, damit die System-Version gilt
 
 **Achtung Datenverlust:** Liegt der Client vorher als Update in `/data/app` und wird dieses entfernt, legt Android das

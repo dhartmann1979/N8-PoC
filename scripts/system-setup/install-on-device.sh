@@ -32,11 +32,13 @@ done
 # 3. Selbst-Update-Whitelist (bleibt als zweite Absicherung)
 grep -qi '^de.dien8schicht.n8_client$' /system/etc/ota_package_list.conf 2>/dev/null || echo de.dien8schicht.n8_client >> /system/etc/ota_package_list.conf
 chmod 644 /system/etc/ota_package_list.conf; chcon u:object_r:system_file:s0 /system/etc/ota_package_list.conf
-# 4. build.prop: ELINK-Installsperre aus, RescueParty aus (gilt auch nach Werksreset)
+# 4. build.prop: RescueParty aus (gilt auch nach Werksreset).
+#    ro.build.install bleibt 0: bei 1 blendet die ELINK-Telefon-App rot "This program is for testing only" ein
+#    (VvmSimStateTracker.showSign). Der Client darf trotzdem installieren: Whitelist ota_package_list.conf.
 BP=/system/build.prop
 cp -n $BP /system/build.prop.n8bak || true
 sed -i -e '/^ro.build.install=/d' -e '/^persist.sys.disable_rescue=/d' -e '/^# N8-PoC Geraeteeinstellungen/d' $BP
-printf '# N8-PoC Geraeteeinstellungen\nro.build.install=1\npersist.sys.disable_rescue=true\n' >> $BP
+printf '# N8-PoC Geraeteeinstellungen\nro.build.install=0\npersist.sys.disable_rescue=true\n' >> $BP
 chmod 644 $BP; chcon u:object_r:system_file:s0 $BP
 # 5. alte /data-Version (1.49.x) entfernen, PMS-Caches leeren
 rm -rf /data/app/de.dien8schicht.n8_client-* /data/app/vmdl*.tmp
