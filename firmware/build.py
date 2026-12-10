@@ -14,6 +14,7 @@ Was ins Abbild kommt – derselbe Stand, den scripts/system-setup/install-on-dev
   - Selbst-Update zusätzlich über die Whitelist /system/etc/ota_package_list.conf (ELINK-Installsperre)
   - Rechte: default-permissions/n8-client.xml + Einrichtung bei jedem Start (n8-setup.rc / n8-setup.sh)
   - WLAN-Schutz gegen die Bootschleife (n8-wifiguard.rc / n8-wifiguard.sh), RescueParty aus
+  - Ladeanzeige: Tastaturbeleuchtung atmet beim Laden, leuchtet bei vollem Akku (n8-chargeled)
   - Startbildschirm: ro.n8.firmware=1 (Client ≥ 1.50.0 schaltet seinen Home-Alias selbst ein), n8-setup.sh setzt ihn
     als Standard; Android-Sperre aus (gesperrt wird über den Schoner des Clients)
   - Touchscreen-Merkmal /system/etc/permissions/n8-touchscreen.xml (Fernsteuerung per Steuer-App)
@@ -276,6 +277,9 @@ def main():
         img.mkdirs('/system/etc/init')
         img.put(SS / 'n8-setup.rc', '/system/etc/init/n8-setup.rc')
         img.put(WG / 'n8-wifiguard.rc', '/system/etc/init/n8-wifiguard.rc')
+        CL = REPO / 'scripts/chargeled'   # Ladeanzeige über die Tastaturbeleuchtung (docs/Ladeanzeige.md)
+        img.put(CL / 'n8-chargeled', '/system/bin/n8-chargeled', mode=0o755)
+        img.put(CL / 'n8-chargeled.rc', '/system/etc/init/n8-chargeled.rc')
         img.put(REPO / 'scripts/n8-touchscreen.xml', '/system/etc/permissions/n8-touchscreen.xml')
         anim = REPO / 'bootanimation/n8-bootanimation.zip'
         if anim.exists():
@@ -299,6 +303,7 @@ def main():
         # 6. prüfen
         for pth in (f'{D}/N8Client.apk', f'{D}/lib/arm/libapp.so', '/system/bin/n8-setup.sh', '/system/bin/n8-wifiguard.sh',
                     '/system/etc/init/n8-setup.rc', '/system/etc/init/n8-wifiguard.rc',
+                    '/system/bin/n8-chargeled', '/system/etc/init/n8-chargeled.rc',
                     '/system/etc/permissions/privapp-permissions-n8-client.xml', '/system/etc/permissions/n8-touchscreen.xml'):
             st = img.run(f'stat "{img.p(pth)}"')
             if 'Inode:' not in st:

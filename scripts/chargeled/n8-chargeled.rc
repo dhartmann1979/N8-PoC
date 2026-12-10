@@ -1,0 +1,15 @@
+# N8-PoC: Ladeanzeige über die Tastaturbeleuchtung statt roter/grüner LED
+# (lädt = Tasten atmen, voll = Tasten an; siehe n8-chargeled.c)
+# Startet erst nach Bootende: greift nur auf LEDs zu, nie in den Bootvorgang ein.
+service n8chargeled /system/bin/n8-chargeled
+    user root
+    group root
+    seclabel u:r:magisk:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start n8chargeled
+
+# Laden bei ausgeschaltetem Gerät (Offmode-Charging)
+on charger
+    start n8chargeled
