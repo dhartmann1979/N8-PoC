@@ -14,7 +14,7 @@ Was ins Abbild kommt – derselbe Stand, den scripts/system-setup/install-on-dev
   - Selbst-Update zusätzlich über die Whitelist /system/etc/ota_package_list.conf (ELINK-Installsperre)
   - Rechte: default-permissions/n8-client.xml + Einrichtung bei jedem Start (n8-setup.rc / n8-setup.sh)
   - WLAN-Schutz gegen die Bootschleife (n8-wifiguard.rc / n8-wifiguard.sh), RescueParty aus
-  - Ladeanzeige: Tastaturbeleuchtung atmet beim Laden, leuchtet bei vollem Akku (n8-chargeled)
+  - Status-LED + Tastenlicht (n8-chargeled): TX rot, RX grün, Hinweis gelb; Tasten glimmen beim Laden, an bei voll
   - Startbildschirm: ro.n8.firmware=1 (Client ≥ 1.50.0 schaltet seinen Home-Alias selbst ein), n8-setup.sh setzt ihn
     als Standard; Android-Sperre aus (gesperrt wird über den Schoner des Clients)
   - Touchscreen-Merkmal /system/etc/permissions/n8-touchscreen.xml (Fernsteuerung per Steuer-App)

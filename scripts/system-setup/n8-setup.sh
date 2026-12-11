@@ -24,6 +24,10 @@ case "$CUR" in
   *) settings put secure enabled_accessibility_services "$CUR:$SVC" ;;
 esac
 settings put secure accessibility_enabled 1
+# Benachrichtigungszugriff für die gelbe Hinweis-LED (N8NotifyListener meldet Hinweise an n8-chargeled).
+# Achtung: Android 8.1 ignoriert das bei ro.config.low_ram=true (ym_258) – der Befehl endet ohne Fehler, der Zugriff
+# bleibt aus. Steht hier für Geräte bzw. Firmware ohne low_ram.
+cmd notification allow_listener $P/$P.N8NotifyListener
 # Startbildschirm = N8 Client; die Android-Sperre aus – gesperrt wird über den Bildschirmschoner des Clients (ab 1.50.0)
 pm enable $P/.HomeAlias
 cmd package set-home-activity $P/.HomeAlias || pm set-home-activity $P/.HomeAlias

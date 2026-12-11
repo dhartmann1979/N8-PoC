@@ -17,7 +17,7 @@ fertiges Abbild zum Flashen, z. B. für ein zweites Gerät oder nach einem Total
 | **Startbildschirm** | `ro.n8.firmware=1` – der Client (ab 1.50.0) schaltet seinen Home-Alias selbst ein; `n8-setup.sh` setzt ihn als Standard |
 | **Sperrbildschirm** | Android-Sperre aus; gesperrt wird über den Bildschirmschoner des Clients (ab 1.50.0, *Menü → Sperre*) |
 | **Rechte** | `default-permissions/n8-client.xml` + `n8-setup.rc`/`n8-setup.sh` bei jedem Start: Mikrofon, Standort (WLAN-Suche), Speicher, PTT-Bedienungshilfe, Über anderen Apps, Akku-Ausnahme |
-| **Ladeanzeige** | `n8-chargeled.rc` + `/system/bin/n8-chargeled`: beim Laden atmet die Tastaturbeleuchtung, bei vollem Akku leuchtet sie, rote/grüne LED bleiben aus. [Details](../docs/Ladeanzeige.md) |
+| **Status-LED + Tastenlicht** | `n8-chargeled.rc` + `/system/bin/n8-chargeled`: Senden rot, Empfang grün, Hinweis gelb (Zustand vom N8 Client über `files/n8-led`); Tastenlicht nach Tastendruck mit Ausfaden, glimmt beim Laden, leuchtet bei vollem Akku. [Details](../docs/Ladeanzeige.md) |
 | **Bootschleifen-Schutz** | `n8-wifiguard.rc`/`.sh` (WLAN erst nach Bootende), `persist.sys.disable_rescue=true` (kein Löschmenü) |
 | **Touch-Merkmal** | `/system/etc/permissions/n8-touchscreen.xml` (Fernsteuerung mit der Steuer-App) |
 | **Root** | gerootetes `boot.img` (Magisk v31.1 + dauerhaftes `su` für die ADB-Shell, siehe [Root-Magisk](../docs/Root-Magisk.md)) |
